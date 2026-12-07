@@ -1,0 +1,386 @@
+{
+  "run_at": 1796609108,
+  "base": 1796601600,
+  "all_pass": true,
+  "results": [
+    {
+      "kind": "scenario",
+      "scenario": "w1_attack_burst",
+      "detection": "W1",
+      "expect": "fire",
+      "key": "203.0.113.10",
+      "window": [
+        1796602200,
+        1796602500
+      ],
+      "rows_total": 1,
+      "rows_for_key": 1,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:10:00.000 EST",
+          "attackData.clientIP": "203.0.113.10",
+          "hits": "14",
+          "actions": "deny",
+          "paths": "1",
+          "qa_epoch": "1796602200"
+        }
+      ],
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*WEB_ATTACK/*\" | bin _time span=5m | stats count as hits values(attackData.appliedAction) as actions dc(httpMessage.path) as paths by _time, attackData.clientIP | where hits >= 10"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w1_near_miss",
+      "detection": "W1",
+      "expect": "silent",
+      "key": "203.0.113.11",
+      "window": [
+        1796602800,
+        1796603100
+      ],
+      "rows_total": 0,
+      "rows_for_key": 0,
+      "pass": true,
+      "sample": [],
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*WEB_ATTACK/*\" | bin _time span=5m | stats count as hits values(attackData.appliedAction) as actions dc(httpMessage.path) as paths by _time, attackData.clientIP | where hits >= 10"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w2_unblocked_anomaly",
+      "detection": "W2",
+      "expect": "fire",
+      "key": "203.0.113.12",
+      "window": [
+        1796603400,
+        1796603700
+      ],
+      "rows_total": 3,
+      "rows_for_key": 3,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:32:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv`whoami`",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603560"
+        },
+        {
+          "_time": "2026-12-06 19:31:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv| id",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603500"
+        },
+        {
+          "_time": "2026-12-06 19:30:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv; cat /etc/passwd",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603440"
+        }
+      ],
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*_ANOMALY*\" attackData.appliedAction=alert | where tonumber('httpMessage.status') >= 200 AND tonumber('httpMessage.status') < 300 | table _time, attackData.clientIP, attackData.configId, attackData.policyId, httpMessage.host, httpMessage.path, waf_query, waf_rule_ids, httpMessage.status"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w2_blocked_anomaly",
+      "detection": "W2",
+      "expect": "silent",
+      "key": "203.0.113.13",
+      "window": [
+        1796603760,
+        1796604000
+      ],
+      "rows_total": 0,
+      "rows_for_key": 0,
+      "pass": true,
+      "sample": [],
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*_ANOMALY*\" attackData.appliedAction=alert | where tonumber('httpMessage.status') >= 200 AND tonumber('httpMessage.status') < 300 | table _time, attackData.clientIP, attackData.configId, attackData.policyId, httpMessage.host, httpMessage.path, waf_query, waf_rule_ids, httpMessage.status"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w3_cred_stuffing",
+      "detection": "W3",
+      "expect": "fire",
+      "key": "shop.example.com",
+      "window": [
+        1796604000,
+        1796604600
+      ],
+      "rows_total": 1,
+      "rows_for_key": 1,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:40:00.000 EST",
+          "httpMessage.host": "shop.example.com",
+          "attempts": "121",
+          "failures": "118",
+          "src_ips": "41",
+          "accounts": "61",
+          "fail_ratio": "0.98",
+          "qa_epoch": "1796604000"
+        }
+      ],
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/login\" httpMessage.method=POST | bin _time span=10m | stats count as attempts count(eval('httpMessage.status'==\"401\")) as failures dc(attackData.clientIP) as src_ips dc(userRiskData.username) as accounts by _time, httpMessage.host | eval fail_ratio = round(failures / attempts, 2) | where src_ips >= 20 AND accounts >= 30 AND fail_ratio >= 0.8"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w3_login_rush",
+      "detection": "W3",
+      "expect": "silent",
+      "key": "shop.example.com",
+      "window": [
+        1796604600,
+        1796605200
+      ],
+      "rows_total": 0,
+      "rows_for_key": 0,
+      "pass": true,
+      "sample": [],
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/login\" httpMessage.method=POST | bin _time span=10m | stats count as attempts count(eval('httpMessage.status'==\"401\")) as failures dc(attackData.clientIP) as src_ips dc(userRiskData.username) as accounts by _time, httpMessage.host | eval fail_ratio = round(failures / attempts, 2) | where src_ips >= 20 AND accounts >= 30 AND fail_ratio >= 0.8"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w4_scanner",
+      "detection": "W4",
+      "expect": "fire",
+      "key": "203.0.113.14",
+      "window": [
+        1796605200,
+        1796605800
+      ],
+      "rows_total": 1,
+      "rows_for_key": 1,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 20:00:00.000 EST",
+          "attackData.clientIP": "203.0.113.14",
+          "requests": "40",
+          "paths": "40",
+          "not_found": "32",
+          "user_agent": "Mozilla/5.0 (compatible; lab-scanner/1.0)",
+          "nf_ratio": "0.80",
+          "qa_epoch": "1796605200"
+        }
+      ],
+      "search": "index=akamai_waf sourcetype=akamaisiem | bin _time span=10m | stats count as requests dc(httpMessage.path) as paths count(eval('httpMessage.status'==\"404\")) as not_found values(waf_user_agent) as user_agent by _time, attackData.clientIP | eval nf_ratio = round(not_found / requests, 2) | where paths >= 25 AND nf_ratio >= 0.5"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w4_near_miss",
+      "detection": "W4",
+      "expect": "silent",
+      "key": "203.0.113.15",
+      "window": [
+        1796605800,
+        1796606400
+      ],
+      "rows_total": 0,
+      "rows_for_key": 0,
+      "pass": true,
+      "sample": [],
+      "search": "index=akamai_waf sourcetype=akamaisiem | bin _time span=10m | stats count as requests dc(httpMessage.path) as paths count(eval('httpMessage.status'==\"404\")) as not_found values(waf_user_agent) as user_agent by _time, attackData.clientIP | eval nf_ratio = round(not_found / requests, 2) | where paths >= 25 AND nf_ratio >= 0.5"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w5_scraper",
+      "detection": "W5",
+      "expect": "fire",
+      "key": "203.0.113.16",
+      "window": [
+        1796606400,
+        1796607000
+      ],
+      "rows_total": 1,
+      "rows_for_key": 1,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 20:20:00.000 EST",
+          "attackData.clientIP": "203.0.113.16",
+          "requests": "150",
+          "avg_bot_score": "95",
+          "user_agent": "python-requests/2.32.3",
+          "qa_epoch": "1796606400"
+        }
+      ],
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/products\" | where tonumber('botData.botScore') >= 90 | bin _time span=10m | stats count as requests avg(botData.botScore) as avg_bot_score values(waf_user_agent) as user_agent by _time, attackData.clientIP | where requests >= 100"
+    },
+    {
+      "kind": "scenario",
+      "scenario": "w5_partner_feed",
+      "detection": "W5",
+      "expect": "silent",
+      "key": "192.0.2.50",
+      "window": [
+        1796607000,
+        1796607600
+      ],
+      "rows_total": 0,
+      "rows_for_key": 0,
+      "pass": true,
+      "sample": [],
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/products\" | where tonumber('botData.botScore') >= 90 | bin _time span=10m | stats count as requests avg(botData.botScore) as avg_bot_score values(waf_user_agent) as user_agent by _time, attackData.clientIP | where requests >= 100"
+    },
+    {
+      "kind": "full_range",
+      "detection": "W1",
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*WEB_ATTACK/*\" | bin _time span=5m | stats count as hits values(attackData.appliedAction) as actions dc(httpMessage.path) as paths by _time, attackData.clientIP | where hits >= 10",
+      "window": [
+        1796601600,
+        1796608800
+      ],
+      "rows_total": 1,
+      "stray_rows": 0,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:10:00.000 EST",
+          "attackData.clientIP": "203.0.113.10",
+          "hits": "14",
+          "actions": "deny",
+          "paths": "1",
+          "qa_epoch": "1796602200"
+        }
+      ]
+    },
+    {
+      "kind": "full_range",
+      "detection": "W2",
+      "search": "index=akamai_waf sourcetype=akamaisiem waf_tags=\"*_ANOMALY*\" attackData.appliedAction=alert | where tonumber('httpMessage.status') >= 200 AND tonumber('httpMessage.status') < 300 | table _time, attackData.clientIP, attackData.configId, attackData.policyId, httpMessage.host, httpMessage.path, waf_query, waf_rule_ids, httpMessage.status",
+      "window": [
+        1796601600,
+        1796608800
+      ],
+      "rows_total": 3,
+      "stray_rows": 0,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:32:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv`whoami`",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603560"
+        },
+        {
+          "_time": "2026-12-06 19:31:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv| id",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603500"
+        },
+        {
+          "_time": "2026-12-06 19:30:40.000 EST",
+          "attackData.clientIP": "203.0.113.12",
+          "attackData.configId": "14227",
+          "attackData.policyId": "shop_10002",
+          "httpMessage.host": "shop.example.com",
+          "httpMessage.path": "/api/export",
+          "waf_query": "file=report.csv; cat /etc/passwd",
+          "waf_rule_ids": "950006|CMD-INJECTION-ANOMALY",
+          "httpMessage.status": "200",
+          "qa_epoch": "1796603440"
+        }
+      ]
+    },
+    {
+      "kind": "full_range",
+      "detection": "W3",
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/login\" httpMessage.method=POST | bin _time span=10m | stats count as attempts count(eval('httpMessage.status'==\"401\")) as failures dc(attackData.clientIP) as src_ips dc(userRiskData.username) as accounts by _time, httpMessage.host | eval fail_ratio = round(failures / attempts, 2) | where src_ips >= 20 AND accounts >= 30 AND fail_ratio >= 0.8",
+      "window": [
+        1796601600,
+        1796608800
+      ],
+      "rows_total": 1,
+      "stray_rows": 0,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 19:40:00.000 EST",
+          "httpMessage.host": "shop.example.com",
+          "attempts": "121",
+          "failures": "118",
+          "src_ips": "41",
+          "accounts": "61",
+          "fail_ratio": "0.98",
+          "qa_epoch": "1796604000"
+        }
+      ]
+    },
+    {
+      "kind": "full_range",
+      "detection": "W4",
+      "search": "index=akamai_waf sourcetype=akamaisiem | bin _time span=10m | stats count as requests dc(httpMessage.path) as paths count(eval('httpMessage.status'==\"404\")) as not_found values(waf_user_agent) as user_agent by _time, attackData.clientIP | eval nf_ratio = round(not_found / requests, 2) | where paths >= 25 AND nf_ratio >= 0.5",
+      "window": [
+        1796601600,
+        1796608800
+      ],
+      "rows_total": 1,
+      "stray_rows": 0,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 20:00:00.000 EST",
+          "attackData.clientIP": "203.0.113.14",
+          "requests": "40",
+          "paths": "40",
+          "not_found": "32",
+          "user_agent": "Mozilla/5.0 (compatible; lab-scanner/1.0)",
+          "nf_ratio": "0.80",
+          "qa_epoch": "1796605200"
+        }
+      ]
+    },
+    {
+      "kind": "full_range",
+      "detection": "W5",
+      "search": "index=akamai_waf sourcetype=akamaisiem httpMessage.path=\"/api/products\" | where tonumber('botData.botScore') >= 90 | bin _time span=10m | stats count as requests avg(botData.botScore) as avg_bot_score values(waf_user_agent) as user_agent by _time, attackData.clientIP | where requests >= 100",
+      "window": [
+        1796601600,
+        1796608800
+      ],
+      "rows_total": 1,
+      "stray_rows": 0,
+      "pass": true,
+      "sample": [
+        {
+          "_time": "2026-12-06 20:20:00.000 EST",
+          "attackData.clientIP": "203.0.113.16",
+          "requests": "150",
+          "avg_bot_score": "95",
+          "user_agent": "python-requests/2.32.3",
+          "qa_epoch": "1796606400"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# W1 — Web attack burst from one source
+# Logic: At least ten requests tagged WEB_ATTACK from one client IP in a 5-minute bin.
+# Threshold: 10 requests / 5m / clientIP (lab-tuned)
+# Confidence: High
+# ATT&CK: T1190   CWE: CWE-89, CWE-79
+# Validated: 2026-12-06 in Splunk 10.4.3 on synthetic data — positive fired, negative silent, isolated windows (docs/evidence/validation-2026-12-06)
+index=akamai_waf sourcetype=akamaisiem waf_tags="*WEB_ATTACK/*"
+| bin _time span=5m
+| stats count as hits values(attackData.appliedAction) as actions dc(httpMessage.path) as paths by _time, attackData.clientIP
+| where hits >= 10

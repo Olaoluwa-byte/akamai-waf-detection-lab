@@ -1,0 +1,11 @@
+# W5 — High-confidence bot scraping the product API
+# Logic: One client IP with Bot Manager score >= 90 makes at least 100 requests to /api/products in a 10-minute bin.
+# Threshold: bot score 90, 100 requests / 10m / clientIP (lab-tuned)
+# Confidence: Medium (needs Bot Manager data in the feed)
+# ATT&CK: T1119 (closest fit; scraping has no exact technique)   CWE: none
+# Validated: 2026-12-06 in Splunk 10.4.3 on synthetic data — positive fired, negative silent, isolated windows (docs/evidence/validation-2026-12-06)
+index=akamai_waf sourcetype=akamaisiem httpMessage.path="/api/products"
+| where tonumber('botData.botScore') >= 90
+| bin _time span=10m
+| stats count as requests avg(botData.botScore) as avg_bot_score values(waf_user_agent) as user_agent by _time, attackData.clientIP
+| where requests >= 100

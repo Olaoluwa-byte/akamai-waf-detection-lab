@@ -1,0 +1,11 @@
+# W4 — Content discovery / vulnerability scanning
+# Logic: One client IP requests at least 25 distinct paths in a 10-minute bin and at least half return 404.
+# Threshold: 25 paths and 0.5 not-found ratio / 10m / clientIP (lab-tuned)
+# Confidence: Medium
+# ATT&CK: T1595.003   CWE: none
+# Validated: 2026-12-06 in Splunk 10.4.3 on synthetic data — positive fired, negative silent, isolated windows (docs/evidence/validation-2026-12-06)
+index=akamai_waf sourcetype=akamaisiem
+| bin _time span=10m
+| stats count as requests dc(httpMessage.path) as paths count(eval('httpMessage.status'=="404")) as not_found values(waf_user_agent) as user_agent by _time, attackData.clientIP
+| eval nf_ratio = round(not_found / requests, 2)
+| where paths >= 25 AND nf_ratio >= 0.5

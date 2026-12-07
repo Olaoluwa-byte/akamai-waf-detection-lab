@@ -1,0 +1,96 @@
+{
+  "base": 1796601600,
+  "seed": 1337,
+  "scenarios": [
+    {
+      "scenario": "w1_attack_burst",
+      "detection": "W1",
+      "expect": "fire",
+      "start": 1796602200,
+      "end": 1796602500,
+      "key": "203.0.113.10",
+      "note": "14 SQLi/XSS requests in one 5m bin"
+    },
+    {
+      "scenario": "w1_near_miss",
+      "detection": "W1",
+      "expect": "silent",
+      "start": 1796602800,
+      "end": 1796603100,
+      "key": "203.0.113.11",
+      "note": "9 attacks, threshold is 10"
+    },
+    {
+      "scenario": "w2_unblocked_anomaly",
+      "detection": "W2",
+      "expect": "fire",
+      "start": 1796603400,
+      "end": 1796603700,
+      "key": "203.0.113.12",
+      "note": "anomaly rule hit, action alert, status 200"
+    },
+    {
+      "scenario": "w2_blocked_anomaly",
+      "detection": "W2",
+      "expect": "silent",
+      "start": 1796603760,
+      "end": 1796604000,
+      "key": "203.0.113.13",
+      "note": "same anomaly, denied with 403"
+    },
+    {
+      "scenario": "w3_cred_stuffing",
+      "detection": "W3",
+      "expect": "fire",
+      "start": 1796604000,
+      "end": 1796604600,
+      "key": "shop.example.com",
+      "note": "40 IPs x 60 accounts, 98% attacker failures"
+    },
+    {
+      "scenario": "w3_login_rush",
+      "detection": "W3",
+      "expect": "silent",
+      "start": 1796604600,
+      "end": 1796605200,
+      "key": "shop.example.com",
+      "note": "30 IPs x 30 accounts, 40% failures"
+    },
+    {
+      "scenario": "w4_scanner",
+      "detection": "W4",
+      "expect": "fire",
+      "start": 1796605200,
+      "end": 1796605800,
+      "key": "203.0.113.14",
+      "note": "40 distinct paths, 80% 404"
+    },
+    {
+      "scenario": "w4_near_miss",
+      "detection": "W4",
+      "expect": "silent",
+      "start": 1796605800,
+      "end": 1796606400,
+      "key": "203.0.113.15",
+      "note": "20 distinct paths, threshold is 25"
+    },
+    {
+      "scenario": "w5_scraper",
+      "detection": "W5",
+      "expect": "fire",
+      "start": 1796606400,
+      "end": 1796607000,
+      "key": "203.0.113.16",
+      "note": "150 requests, bot score 95"
+    },
+    {
+      "scenario": "w5_partner_feed",
+      "detection": "W5",
+      "expect": "silent",
+      "start": 1796607000,
+      "end": 1796607600,
+      "key": "192.0.2.50",
+      "note": "150 requests, bot score 12"
+    }
+  ]
+}

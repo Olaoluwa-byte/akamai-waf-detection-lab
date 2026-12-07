@@ -1,0 +1,10 @@
+# W2 — Anomaly threshold exceeded but request not blocked
+# Logic: An Akamai anomaly-scoring rule fired, the applied action was alert (not deny), and the origin answered 2xx.
+#        Usually means a policy is in alert-only mode on a path that is being attacked.
+# Threshold: any event
+# Confidence: High (low volume, high value)
+# ATT&CK: T1190   CWE: CWE-77
+# Validated: 2026-12-06 in Splunk 10.4.3 on synthetic data — positive fired, negative silent, isolated windows (docs/evidence/validation-2026-12-06)
+index=akamai_waf sourcetype=akamaisiem waf_tags="*_ANOMALY*" attackData.appliedAction=alert
+| where tonumber('httpMessage.status') >= 200 AND tonumber('httpMessage.status') < 300
+| table _time, attackData.clientIP, attackData.configId, attackData.policyId, httpMessage.host, httpMessage.path, waf_query, waf_rule_ids, httpMessage.status
